@@ -2,8 +2,10 @@
 //! doors, mats, signs, chests, NPCs.
 
 use bevy::prelude::*;
+use leafwing_input_manager::prelude::ActionState;
 
 use crate::{
+    input::Action,
     player::{Player, feet_rect, rects_overlap},
     state::GameState,
     travel::{Travel, travel_idle},
@@ -78,12 +80,12 @@ fn show_prompt(nearby: Res<Nearby>, mut prompts: Query<&mut Visibility, With<Pro
 }
 
 fn press_interact(
-    keys: Res<ButtonInput<KeyCode>>,
+    input: Res<ActionState<Action>>,
     travel: Res<Travel>,
     nearby: Res<Nearby>,
     mut writer: MessageWriter<Interact>,
 ) {
-    if !travel_idle(&travel) || !keys.just_pressed(KeyCode::KeyE) {
+    if !travel_idle(&travel) || !input.just_pressed(&Action::Interact) {
         return;
     }
     if let Some(entity) = nearby.0 {

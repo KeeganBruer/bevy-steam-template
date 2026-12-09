@@ -1,7 +1,13 @@
 //! Bevy + Steam game template entry point.
 
+// Release builds run as a windowed app with no console window. Debug builds keep the console
+// so logs stay visible during development.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod camera;
+mod controls;
 mod game;
+mod input;
 mod interact;
 mod interior;
 mod menu;
@@ -35,10 +41,12 @@ fn main() {
         )
         .add_plugins(TilemapPlugin)
         .add_plugins(steam)
+        .add_plugins(input::InputPlugin)
         // StatePlugin also adds the world and interior scenes.
         .add_plugins((
             state::StatePlugin,
             menu::MenuPlugin,
+            controls::ControlsPlugin,
             player::PlayerPlugin,
             camera::CameraPlugin,
             interact::InteractPlugin,

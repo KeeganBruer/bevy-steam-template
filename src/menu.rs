@@ -1,6 +1,7 @@
 use bevy::{app::AppExit, prelude::*};
 
 use crate::{
+    controls::ControlsScreen,
     state::{GameState, despawn_all},
     steam::SteamClient,
 };
@@ -24,6 +25,7 @@ struct MenuRoot;
 #[derive(Component, Clone, Copy)]
 enum MenuButton {
     Play,
+    Controls,
     Overlay,
     Quit,
 }
@@ -32,7 +34,7 @@ const BUTTON_COLOR: Color = Color::srgb(0.2, 0.2, 0.3);
 const BUTTON_HOVER: Color = Color::srgb(0.3, 0.3, 0.45);
 
 fn spawn_menu(mut commands: Commands, steam: Option<Res<SteamClient>>) {
-    let mut buttons = vec![(MenuButton::Play, "Play")];
+    let mut buttons = vec![(MenuButton::Play, "Play"), (MenuButton::Controls, "Controls")];
     if steam.is_some() {
         buttons.push((MenuButton::Overlay, "Steam Overlay"));
     }
@@ -100,6 +102,7 @@ fn button_system(
     >,
     mut next: ResMut<NextState<GameState>>,
     mut exit: MessageWriter<AppExit>,
+    mut controls: ResMut<ControlsScreen>,
     steam: Option<Res<SteamClient>>,
 ) {
     for (interaction, button, mut color) in &mut buttons {
@@ -108,6 +111,7 @@ fn button_system(
             Interaction::None => *color = BUTTON_COLOR.into(),
             Interaction::Pressed => match button {
                 MenuButton::Play => next.set(GameState::Playing),
+                MenuButton::Controls => controls.open = true,
                 MenuButton::Overlay => {
                     if let Some(steam) = &steam {
                         steam.open_web_page("https://store.steampowered.com/");

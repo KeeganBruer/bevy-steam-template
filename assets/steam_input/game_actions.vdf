@@ -1,0 +1,32 @@
+"In Game Actions"
+{
+	"actions"
+	{
+		"Gameplay"
+		{
+			"title"		"#Gameplay"
+			"Button"
+			{
+				"MoveUp"	"#MoveUp"
+				"MoveDown"	"#MoveDown"
+				"MoveLeft"	"#MoveLeft"
+				"MoveRight"	"#MoveRight"
+				"Interact"	"#Interact"
+				"Pause"		"#Pause"
+			}
+		}
+	}
+	"localization"
+	{
+		"english"
+		{
+			"Gameplay"	"Gameplay"
+			"MoveUp"	"Move up"
+			"MoveDown"	"Move down"
+			"MoveLeft"	"Move left"
+			"MoveRight"	"Move right"
+			"Interact"	"Interact"
+			"Pause"		"Pause"
+		}
+	}
+}

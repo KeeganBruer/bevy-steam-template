@@ -1,8 +1,10 @@
 //! The player character: movement, collision against the world, facing, and walk animation.
 
 use bevy::prelude::*;
+use leafwing_input_manager::prelude::ActionState;
 
 use crate::{
+    input::Action,
     interact::{PROMPT_OFFSET, Prompt},
     state::GameState,
     travel::{Travel, travel_idle},
@@ -98,19 +100,19 @@ fn spawn_player(
         ));
 }
 
-/// Maps held keys to a direction. Diagonals are not normalised here.
-pub fn input_direction(keys: &ButtonInput<KeyCode>) -> Vec2 {
+/// Maps the held movement actions to a direction. Diagonals are not normalised here.
+pub fn input_direction(input: &ActionState<Action>) -> Vec2 {
     let mut dir = Vec2::ZERO;
-    if keys.any_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
+    if input.pressed(&Action::MoveUp) {
         dir.y += 1.0;
     }
-    if keys.any_pressed([KeyCode::KeyS, KeyCode::ArrowDown]) {
+    if input.pressed(&Action::MoveDown) {
         dir.y -= 1.0;
     }
-    if keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]) {
+    if input.pressed(&Action::MoveRight) {
         dir.x += 1.0;
     }
-    if keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]) {
+    if input.pressed(&Action::MoveLeft) {
         dir.x -= 1.0;
     }
     dir
@@ -169,7 +171,7 @@ pub fn is_free(centre: Vec2, bounds: Rect, colliders: &[Rect]) -> bool {
 
 fn move_player(
     time: Res<Time>,
-    keys: Res<ButtonInput<KeyCode>>,
+    input: Res<ActionState<Action>>,
     travel: Res<Travel>,
     bounds: Res<MapBounds>,
     colliders: Query<&Collider>,
@@ -184,7 +186,7 @@ fn move_player(
     }
 
     let blocked: Vec<Rect> = colliders.iter().map(|c| c.0).collect();
-    let dir = input_direction(&keys);
+    let dir = input_direction(&input);
     let step = dir.normalize_or_zero() * SPEED * time.delta_secs();
 
     for (mut transform, mut facing, mut walk) in &mut players {

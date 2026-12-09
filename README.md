@@ -10,10 +10,13 @@ src/
   main.rs    entry point; initialises Steam before the renderer
   state.rs   GameState (Loading, MainMenu, Playing, Paused) + despawn helper
   steam.rs   Steam client, callback pumping, overlay-pause, achievements
-  menu.rs    main menu (Play / Steam Overlay / Quit)
-  game.rs    placeholder gameplay: move a square, Esc to pause
+  menu.rs    main menu (Play / Controls / Steam Overlay / Quit)
+  game.rs    pause menu (Esc to pause, Controls button)
+  input.rs   actions, keyboard + gamepad bindings, saved bindings file
+  controls.rs  Controls screen: view and rebind actions
+assets/steam_input/  Steam Input action manifest (game_actions.vdf)
 assets/      game assets (loaded through the AssetServer)
-steam_appid.txt   Steam App ID used for local development (480 = Spacewar test app)
+steam_appid.txt   Steam App ID used for local development (5279600)
 ```
 
 ## Run
@@ -101,3 +104,36 @@ Objects that can hide the player (walls, roofs) can fade while the player is beh
 
 Controls in the scene: WASD / arrows to move, E to interact (open the door, leave the house through the mat), Esc to pause. The camera follows the player and
 stops at the map edges.
+
+## Input, gamepads, and remapping
+
+Gameplay and menus read **actions** (`Action` in `src/input.rs`: move up/down/left/right,
+interact, pause), never raw keys. Each action has a keyboard binding and a gamepad binding.
+
+| Action | Keyboard (default) | Gamepad (default) |
+|---|---|---|
+| Move | W A S D / arrows | D-pad or left stick |
+| Interact | E | South (A / Cross) |
+| Pause | Esc | Start |
+
+**Controls screen:** open it from the main menu or the pause menu. Click a binding, then press
+a key (or a gamepad button or push the left stick). Esc cancels. Binding a key or button that another
+action uses moves it over. "Reset to defaults" restores the table above.
+
+Bindings are saved to `%APPDATA%\steam_game\bindings.json` on Windows (the platform config folder
+elsewhere). Delete that file to reset.
+
+Gamepads work through Bevy's gamepad support, with no Steam required.
+
+**Steam Input** (when Steam is running and a controller is connected) reads the actions declared
+in `assets/steam_input/game_actions.vdf` (set `Gameplay`) and presses them alongside the other
+inputs. The Controls screen then shows a "Steam controller layout" button that opens Steam's own
+binding editor for that controller. To use Steam Input for real:
+
+1. Edit `assets/steam_input/game_actions.vdf` when you add actions. Each `Action` variant must have
+   a digital action of the same name.
+2. Publish the action set in the Steamworks partner site (Steam Input → Action Set Editor) and
+   set default bindings there. Steam only uses bindings it has been given; with no bindings the
+   actions do nothing through Steam Input, and keyboard and Bevy gamepad input still work.
+3. Dev builds use App ID 5279600 (`steam_appid.txt`). The demo app is 5312280; it needs its own
+   build and depot when you ship it.
